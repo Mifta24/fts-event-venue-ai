@@ -3,6 +3,7 @@
 namespace App\Notifications;
 
 use App\Models\Booking;
+use App\Services\CurrencyConverter;
 use Illuminate\Bus\Queueable;
 use Illuminate\Contracts\Queue\ShouldQueue;
 use Illuminate\Notifications\Messages\MailMessage;
@@ -44,7 +45,7 @@ class NewBookingRequest extends Notification implements ShouldQueue
             ->line("{$booking->guest_name} asked for {$booking->space->name} for a ".str_replace('_', ' ', $booking->event_type).' event.')
             ->line("Date: {$dates}.")
             ->line("Guests: {$guests}".($booking->setup_style ? ", {$booking->setup_style} setup" : '').($booking->catering ? ', with catering' : '').'.')
-            ->line('Total: '.($fx = app(\App\Services\CurrencyConverter::class))->format((float) $booking->total_price, $booking->billedCurrency()).($booking->totalInVenueCurrency() ? ' = '.$fx->format($booking->totalInVenueCurrency(), $booking->venue->currency) : '').'.')
+            ->line('Total: '.($fx = app(CurrencyConverter::class))->format((float) $booking->total_price, $booking->billedCurrency()).($booking->totalInVenueCurrency() ? ' = '.$fx->format($booking->totalInVenueCurrency(), $booking->venue->currency) : '').'.')
             ->line("Contact ({$booking->contact_type}): {$contact}")
             ->when($booking->notes, fn (MailMessage $mail) => $mail->line("Note: {$booking->notes}"))
             ->action('Review the request', route('admin.bookings.index', ['status' => Booking::STATUS_PENDING]));

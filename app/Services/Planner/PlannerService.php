@@ -5,6 +5,7 @@ namespace App\Services\Planner;
 use App\Models\Conversation;
 use App\Models\ConversationMessage;
 use App\Models\Venue;
+use App\Services\CurrencyConverter;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
 use RuntimeException;
@@ -405,7 +406,7 @@ class PlannerService
         $locale = $conversation->locale;
         $localeNames = ['id' => 'Bahasa Indonesia', 'en' => 'English', 'ja' => '日本語 (Japanese)', 'th' => 'Thai (ภาษาไทย)', 'zh' => 'Traditional Chinese for Taiwan (繁體中文)'];
         $localeName = $localeNames[$locale] ?? "the guest's language";
-        $currencyName = app(\App\Services\CurrencyConverter::class)->currencyFor($venue, $locale);
+        $currencyName = app(CurrencyConverter::class)->currencyFor($venue, $locale);
         $today = now($venue->timezone)->toDateString();
 
         $weekday = $venue->weekday_discount_percent;

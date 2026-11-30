@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\Booking;
 use App\Models\SpaceInventory;
+use App\Models\User;
 use App\Models\Venue;
 use App\Services\CurrencyConverter;
 use App\Services\Planner\ContentGuard;
@@ -115,7 +116,7 @@ class ThaiAndTaiwanLocaleTest extends TestCase
 
     public function test_the_admin_can_choose_thai_or_taiwan_chinese_and_write_their_descriptions(): void
     {
-        $owner = \App\Models\User::factory()->create();
+        $owner = User::factory()->create();
         $this->venue->users()->attach($owner->id, ['role' => 'owner', 'status' => 'active']);
 
         foreach (['th' => 'คำอธิบาย', 'zh' => '說明'] as $code => $text) {

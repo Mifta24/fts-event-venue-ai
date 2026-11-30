@@ -9,6 +9,7 @@ use App\Models\Space;
 use App\Models\Venue;
 use App\Models\VenueKnowledgeItem;
 use App\Notifications\NewHandoverRequest;
+use App\Services\CurrencyConverter;
 use App\Services\Reservation\ReservationService;
 use Carbon\CarbonImmutable;
 use Illuminate\Support\Str;
@@ -297,7 +298,7 @@ class VenuePlannerTools
             $images = $images->filter(fn ($img) => $img->hasTag($tag));
         }
 
-        $fx = new \App\Services\CurrencyConverter;
+        $fx = new CurrencyConverter;
         $shown = $fx->currencyFor($this->venue, $this->locale);
 
         $detail = [
