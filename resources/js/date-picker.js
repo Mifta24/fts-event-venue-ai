@@ -30,7 +30,7 @@ const diffDays = (from, to) => {
  * @param {(iso: string) => string} options.formatDate
  * @param {() => void} options.onChange  Called after the guest changes either date.
  */
-export function createDatePicker({ root, eventStart, eventEnd, config, labels, formatDate, onChange }) {
+export function createDatePicker({ root, eventStart, eventEnd, config, labels, formatDate, dateLocale, onChange }) {
     const grid = root.querySelector('[data-cal-grid]');
     const title = root.querySelector('[data-cal-title]');
     const weekdays = root.querySelector('[data-cal-weekdays]');
@@ -46,11 +46,11 @@ export function createDatePicker({ root, eventStart, eventEnd, config, labels, f
     let lastOpenDay = null;
     let [year, month] = parse(config.today);
 
-    const monthTitle = new Intl.DateTimeFormat(config.locale, { month: 'long', year: 'numeric' });
-    const dayLabel = new Intl.DateTimeFormat(config.locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+    const monthTitle = new Intl.DateTimeFormat(dateLocale || config.locale, { month: 'long', year: 'numeric' });
+    const dayLabel = new Intl.DateTimeFormat(dateLocale || config.locale, { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
 
     // 2024-01-01 is a Monday, so seven days from it are the weekday names, Monday first.
-    const weekdayFormat = new Intl.DateTimeFormat(config.locale, { weekday: 'short', timeZone: 'UTC' });
+    const weekdayFormat = new Intl.DateTimeFormat(dateLocale || config.locale, { weekday: 'short', timeZone: 'UTC' });
     weekdays.replaceChildren(...Array.from({ length: 7 }, (_, index) => {
         const name = document.createElement('span');
         name.textContent = weekdayFormat.format(new Date(Date.UTC(2024, 0, 1 + index)));

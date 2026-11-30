@@ -10,6 +10,7 @@ use App\Models\Venue;
 use App\Notifications\BookingRequestReceived;
 use App\Notifications\BookingStatusChanged;
 use App\Notifications\NewBookingRequest;
+use App\Services\CurrencyConverter;
 use Carbon\CarbonImmutable;
 use Illuminate\Notifications\Notification;
 use Illuminate\Support\Facades\DB;
@@ -22,6 +23,8 @@ use Illuminate\Support\Facades\Notification as NotificationFacade;
  */
 class ReservationService
 {
+    public function __construct(private readonly CurrencyConverter $currency = new CurrencyConverter) {}
+
     /** An event may run for up to two weeks online; longer ones go to the events team. */
     public const MAX_DAYS = 14;
 
@@ -43,7 +46,7 @@ class ReservationService
      * — this is the one place price and availability truth comes from, never
      * the model.
      *
-     * @return array{days: int, daily: list<array{date: string, price: float}>, space_total: float, catering_total: float, subtotal: float, discount_percent: int, discount_total: float, grand_total: float, min_available_units: int}|null
+     * @return array{days: int, daily: list<array{date: string, price: float}>, space_total: float, catering_total: float, subtotal: float, discount_percent: int, discount_total: float, grand_total: float, min_available_units: int, currency: string, exchange_rate: float}|null
      */
     public function quote(
         Space $space,
@@ -52,6 +55,7 @@ class ReservationService
         int $guests = 0,
         bool $catering = false,
         bool $lockForUpdate = false,
+        ?string $locale = null,
     ): ?array {
         $days = (int) $start->diffInDays($end) + 1;
 
@@ -74,6 +78,9 @@ class ReservationService
             return null;
         }
 
+        // Priced straight in the guest's currency, so the lines on screen always add up.
+        $venue = $space->venue;
+        $currency = $this->currency->currencyFor($venue, $locale);
         $daily = [];
         $spaceTotal = 0.0;
         $minAvailable = PHP_INT_MAX;
@@ -83,18 +90,19 @@ class ReservationService
                 return null;
             }
 
-            $daily[] = ['date' => $day->event_date->toDateString(), 'price' => (float) $day->price];
-            $spaceTotal += (float) $day->price;
+            $price = $this->currency->convert((float) $day->price, $venue, $currency);
+            $daily[] = ['date' => $day->event_date->toDateString(), 'price' => $price];
+            $spaceTotal += $price;
             $minAvailable = min($minAvailable, $day->availableUnits());
         }
 
         $cateringTotal = $catering && $space->catering_available
-            ? (float) $space->catering_price * max(0, $guests) * $days
+            ? $this->currency->convert((float) $space->catering_price, $venue, $currency) * max(0, $guests) * $days
             : 0.0;
 
         $subtotal = $spaceTotal + $cateringTotal;
-        $discountPercent = $space->venue->eventDiscountPercent($start, $days);
-        $discountTotal = round($subtotal * $discountPercent / 100, 2);
+        $discountPercent = $venue->eventDiscountPercent($start, $days);
+        $discountTotal = $this->currency->round($subtotal * $discountPercent / 100, $currency);
 
         return [
             'days' => $days,
@@ -106,6 +114,8 @@ class ReservationService
             'discount_total' => $discountTotal,
             'grand_total' => $subtotal - $discountTotal,
             'min_available_units' => $minAvailable,
+            'currency' => $currency,
+            'exchange_rate' => $this->currency->rate($venue->currency, $currency) ?? 1.0,
         ];
     }
 
@@ -120,7 +130,7 @@ class ReservationService
         $catering = (bool) ($data['catering'] ?? false) && $space->catering_available;
 
         $booking = DB::transaction(function () use ($venue, $space, $data, $conversation, $catering) {
-            $quote = $this->quote($space, $data['event_start'], $data['event_end'], $data['guests'], $catering, lockForUpdate: true);
+            $quote = $this->quote($space, $data['event_start'], $data['event_end'], $data['guests'], $catering, lockForUpdate: true, locale: $data['locale'] ?? null);
 
             if (! $quote) {
                 return null;
@@ -143,6 +153,8 @@ class ReservationService
                 'setup_style' => $data['setup_style'] ?? null,
                 'catering' => $catering,
                 'total_price' => $quote['grand_total'],
+                'currency' => $quote['currency'],
+                'exchange_rate' => $quote['exchange_rate'],
                 'status' => Booking::STATUS_PENDING,
                 'notes' => $data['notes'] ?? null,
             ]);

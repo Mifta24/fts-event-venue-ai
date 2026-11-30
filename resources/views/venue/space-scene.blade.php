@@ -1,6 +1,6 @@
 @php
     $spaceName = $space->translatedName($locale);
-    $money = fn ($value) => $venue->currency."\u{00A0}".number_format((float) $value, 0, ',', '.');
+    $money = fn ($value) => $price($value, "\u{00A0}");
     $typeLabel = $spaceTerms['type'][$space->space_type] ?? Str::headline($space->space_type);
     $layouts = collect($space->layouts ?? [])->sortDesc();
     $primaryImage = $space->images->first();

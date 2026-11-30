@@ -53,6 +53,8 @@ class ContentGuard
         'id' => 'Maaf, saya tidak bisa membantu dengan hal itu. Saya siap membantu soal ruang acara, fasilitas venue, permintaan booking acara, atau menghubungkan Anda dengan tim event.',
         'en' => 'Sorry, I cannot help with that. I am happy to help with event spaces, venue facilities, event requests, or connecting you with the events team.',
         'ja' => '申し訳ございませんが、そのご依頼にはお応えできません。会場、施設、イベントのご依頼、イベントチームへのご連絡でしたらお手伝いいたします。',
+        'th' => 'ขออภัยค่ะ ดิฉันไม่สามารถช่วยเรื่องนั้นได้ แต่ยินดีช่วยเรื่องพื้นที่จัดงาน สิ่งอำนวยความสะดวกของสถานที่ คำขอจัดงาน หรือประสานงานกับทีมงานอีเวนต์ค่ะ',
+        'zh' => '很抱歉，這件事我無法協助。若是活動空間、場地設施、活動申請，或需要為您轉接活動團隊，我很樂意為您服務。',
     ];
 
     /**
@@ -87,8 +89,17 @@ class ContentGuard
      */
     public function detectLocale(string $text, string $fallback): string
     {
-        if (preg_match('/[\p{Hiragana}\p{Katakana}\p{Han}]/u', $text) === 1) {
+        if (preg_match('/[\p{Hiragana}\p{Katakana}]/u', $text) === 1) {
             return 'ja';
+        }
+
+        if (preg_match('/\p{Thai}/u', $text) === 1) {
+            return 'th';
+        }
+
+        // Han characters without any kana: Chinese (Traditional, Taiwan) rather than Japanese.
+        if (preg_match('/\p{Han}/u', $text) === 1) {
+            return 'zh';
         }
 
         $words = preg_split('/[^\p{L}]+/u', mb_strtolower($text), -1, PREG_SPLIT_NO_EMPTY) ?: [];

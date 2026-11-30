@@ -8,7 +8,7 @@ use Illuminate\Console\Attributes\Description;
 use Illuminate\Console\Attributes\Signature;
 use Illuminate\Console\Command;
 
-#[Signature('planner:chat {venue? : Venue slug} {--locale=id : id|en|ja}')]
+#[Signature('planner:chat {venue? : Venue slug} {--locale=id : id|en|ja|th|zh}')]
 #[Description('Talk to the AI Planner for a venue from the terminal, for testing the tool-calling loop before the web UI exists.')]
 class PlannerChatCommand extends Command
 {

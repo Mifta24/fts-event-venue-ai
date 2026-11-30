@@ -1,12 +1,13 @@
 @props(['venue', 'locale', 'supportedLocales', 'labels', 'foyer', 'narration', 'scene', 'cue', 'backdrop', 'menuItems', 'title' => null, 'welcome' => null, 'sidebar' => null])
 {{-- The fixed full-screen stage every cue shares: photo, curtains, cue display, rundown panel and the planner chat dock. --}}
 @php
+    $currency = app(\App\Services\CurrencyConverter::class)->currencyFor($venue, $locale);
     $foyerUrl = route('venue.show', ['venueSlug' => $venue->slug, 'lang' => $locale]);
     $currentKey = ['space' => 'spaces', 'facility' => 'facilities'][$scene] ?? $scene;
     $currentLabel = collect($menuItems)->firstWhere('key', $currentKey)['label'] ?? $foyer['home'];
 @endphp
 <!DOCTYPE html>
-<html lang="{{ str_replace('_', '-', $locale) }}">
+<html lang="{{ $locale === 'zh' ? 'zh-TW' : str_replace('_', '-', $locale) }}">
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -42,9 +43,15 @@
             </div>
             <div class="stage-tools">
                 <x-sound-toggle :on="$foyer['sound_on']" :off="$foyer['sound_off']" />
+                <button type="button" class="nav-mic" data-nav-mic hidden aria-pressed="false"
+                    data-label="{{ $foyer['nav_mic'] }}" data-label-on="{{ $foyer['nav_mic_on'] }}"
+                    data-opening="{{ $foyer['nav_opening'] }}" data-here="{{ $foyer['nav_here'] }}" data-hint="{{ $foyer['nav_hint'] }}"
+                    aria-label="{{ $foyer['nav_mic'] }}" title="{{ $foyer['nav_mic'] }}">
+                    <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>
+                </button>
                 <nav aria-label="Language" class="stage-lang">
                     @foreach ($supportedLocales as $code)
-                        <a href="?lang={{ $code }}" lang="{{ $code }}" aria-label="{{ ['id' => 'Bahasa Indonesia', 'en' => 'English', 'ja' => '日本語'][$code] }}" @if($code === $locale) aria-current="true" @endif>{{ $code }}</a>
+                        <a href="?lang={{ $code }}" lang="{{ $code }}" aria-label="{{ ['id' => 'Bahasa Indonesia', 'en' => 'English', 'ja' => '日本語', 'th' => 'ภาษาไทย', 'zh' => '繁體中文'][$code] }}" @if($code === $locale) aria-current="true" @endif>{{ $code }}</a>
                     @endforeach
                 </nav>
             </div>
@@ -55,14 +62,14 @@
             <p class="rundown-title">{{ $foyer['explore'] }}</p>
             <ol class="rundown-list">
                 <li style="--strip-order: 0">
-                    <a href="{{ $foyerUrl }}" class="rundown-item" @if($scene !== 'foyer') data-stage-exit data-tour-line="{{ $narration['tour_foyer'] }}" @else aria-current="page" @endif>
+                    <a href="{{ $foyerUrl }}" class="rundown-item" data-menu-key="foyer" @if($scene !== 'foyer') data-stage-exit data-tour-line="{{ $narration['tour_foyer'] }}" @else aria-current="page" @endif>
                         <span class="rundown-key" aria-hidden="true">F</span>
                         <span class="rundown-label">{{ $foyer['home'] }}</span>
                     </a>
                 </li>
                 @foreach ($menuItems as $item)
                     <li style="--strip-order: {{ $loop->iteration }}">
-                        <a href="{{ $item['href'] }}" class="rundown-item"
+                        <a href="{{ $item['href'] }}" class="rundown-item" data-menu-key="{{ $item['key'] }}"
                             data-stage-exit @if($item['tour']) data-tour-line="{{ $item['tour'] }}" @endif data-topic="{{ $item['topic'] }}"
                             @if($item['key'] === $currentKey) aria-current="page" @endif>
                             <span class="rundown-key" aria-hidden="true">{{ $item['cue'] }}</span>

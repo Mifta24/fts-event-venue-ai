@@ -9,6 +9,7 @@ use App\Http\Controllers\Admin\SpaceInventoryController;
 use App\Http\Controllers\Admin\VenueSettingController;
 use App\Http\Controllers\Auth\LoginController;
 use App\Http\Controllers\PlannerChatController;
+use App\Http\Controllers\PlannerSpeechController;
 use App\Http\Controllers\ReservationController;
 use App\Http\Controllers\VenuePageController;
 use Illuminate\Support\Facades\Route;
@@ -63,5 +64,6 @@ Route::prefix('{venueSlug}')->group(function () {
         Route::post('start', [PlannerChatController::class, 'start'])->middleware('throttle:planner-start')->name('start');
         Route::post('message', [PlannerChatController::class, 'message'])->middleware('throttle:planner-message')->name('message');
         Route::get('history', [PlannerChatController::class, 'history'])->middleware('throttle:planner-history')->name('history');
+        Route::post('speech', [PlannerSpeechController::class, 'speak'])->middleware('throttle:planner-speech')->name('speech');
     });
 });

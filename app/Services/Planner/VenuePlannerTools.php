@@ -239,7 +239,7 @@ class VenuePlannerTools
 
         $matches = [];
         foreach ($candidates as $space) {
-            $stay = $this->reservations->quote($space, $start, $end, $guests, $catering);
+            $stay = $this->reservations->quote($space, $start, $end, $guests, $catering, locale: $this->locale);
             if (! $stay) {
                 continue;
             }
@@ -259,7 +259,7 @@ class VenuePlannerTools
                 'days' => $days,
                 'discount_percent' => $stay['discount_percent'],
                 'total_price' => $stay['grand_total'],
-                'currency' => $this->venue->currency,
+                'currency' => $stay['currency'],
                 'thumbnail_url' => $thumbnail?->image_source,
             ];
         }
@@ -297,6 +297,9 @@ class VenuePlannerTools
             $images = $images->filter(fn ($img) => $img->hasTag($tag));
         }
 
+        $fx = new \App\Services\CurrencyConverter;
+        $shown = $fx->currencyFor($this->venue, $this->locale);
+
         $detail = [
             'space_slug' => $space->slug,
             'name' => $space->translatedName($this->locale),
@@ -309,10 +312,10 @@ class VenuePlannerTools
             'max_guests' => $space->maxGuests(),
             'av_included' => $space->av_included,
             'catering_available' => $space->catering_available,
-            'catering_price_per_guest_per_day' => $space->catering_price,
+            'catering_price_per_guest_per_day' => $space->catering_price === null ? null : $fx->convert((float) $space->catering_price, $this->venue, $shown),
             'amenities' => $space->amenities,
-            'starting_price' => $space->base_price,
-            'currency' => $this->venue->currency,
+            'starting_price' => $fx->convert((float) $space->base_price, $this->venue, $shown),
+            'currency' => $shown,
             'discounts' => [
                 'weekday_discount_percent' => $this->venue->weekday_discount_percent,
                 'weekday_note' => 'applies when every event day falls between Monday and Thursday',
@@ -347,7 +350,7 @@ class VenuePlannerTools
 
         $guests = (int) ($input['guests'] ?? 0);
         $catering = (bool) ($input['catering'] ?? false);
-        $stay = $this->reservations->quote($space, $start, $end, $guests, $catering);
+        $stay = $this->reservations->quote($space, $start, $end, $guests, $catering, locale: $this->locale);
 
         if (! $stay) {
             return [
@@ -374,7 +377,7 @@ class VenuePlannerTools
             'discount_percent' => $stay['discount_percent'],
             'discount_total' => $stay['discount_total'],
             'grand_total' => $stay['grand_total'],
-            'currency' => $this->venue->currency,
+            'currency' => $stay['currency'],
             'min_available_units' => $stay['min_available_units'],
         ];
 
@@ -440,7 +443,7 @@ class VenuePlannerTools
             'days' => $days,
             'guests' => $guests,
             'total_price' => (float) $booking->total_price,
-            'currency' => $this->venue->currency,
+            'currency' => $booking->billedCurrency(),
             'status' => 'pending_confirmation',
         ];
 

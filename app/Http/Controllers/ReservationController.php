@@ -9,6 +9,7 @@ use App\Models\SpaceInventory;
 use App\Models\Venue;
 use App\Services\Reservation\ReservationHandover;
 use App\Services\Reservation\ReservationService;
+use App\Services\CurrencyConverter;
 use Carbon\CarbonImmutable;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -17,7 +18,7 @@ use Illuminate\Validation\ValidationException;
 
 class ReservationController extends Controller
 {
-    private const SUPPORTED_LOCALES = ['id', 'en', 'ja'];
+    private const SUPPORTED_LOCALES = ['id', 'en', 'ja', 'th', 'zh'];
 
     /** How far ahead the date picker looks for open days. */
     private const AVAILABILITY_DAYS = 366;
@@ -63,6 +64,28 @@ class ReservationController extends Controller
             'contact_email' => '有効なメールアドレスを入力してください。',
             'contact_phone' => '有効な電話番号またはWhatsApp番号を入力してください。',
         ],
+        'th' => [
+            'invalid' => 'โปรดตรวจสอบข้อมูลในช่องนี้',
+            'start_past' => 'วันจัดงานต้องไม่เป็นวันที่ผ่านมาแล้ว',
+            'end_after' => 'วันสุดท้ายของงานต้องไม่มาก่อนวันแรก',
+            'too_long' => 'คำขอออนไลน์รองรับงานได้สูงสุด :max วัน หากเป็นงานที่ยาวกว่านั้น โปรดติดต่อทีมงานอีเวนต์ของเรา',
+            'space_unknown' => 'โปรดเลือกพื้นที่',
+            'capacity' => 'พื้นที่นี้ไม่สามารถรองรับแขกตามจำนวนดังกล่าวในรูปแบบการจัดห้องที่เลือก โปรดเลือกพื้นที่ที่ใหญ่กว่าหรือเลือกรูปแบบการจัดห้องอื่น',
+            'unavailable' => 'พื้นที่นี้ไม่ว่างในวันที่ดังกล่าว',
+            'contact_email' => 'โปรดกรอกที่อยู่อีเมลที่ถูกต้อง',
+            'contact_phone' => 'โปรดกรอกหมายเลขโทรศัพท์หรือ WhatsApp ที่ถูกต้อง',
+        ],
+        'zh' => [
+            'invalid' => '請檢查此欄位。',
+            'start_past' => '活動日期不可早於今天。',
+            'end_after' => '活動最後一天不可早於第一天。',
+            'too_long' => '線上申請最多可申請 :max 個活動日。若活動天數更長，請聯繫我們的活動團隊。',
+            'space_unknown' => '請選擇一個空間。',
+            'capacity' => '此空間在所選佈置下無法容納這麼多賓客，請選擇較大的空間或其他佈置。',
+            'unavailable' => '此空間在該日期無法預約。',
+            'contact_email' => '請輸入有效的電子郵件地址。',
+            'contact_phone' => '請輸入有效的電話或 WhatsApp 號碼。',
+        ],
     ];
 
     public function __construct(
@@ -106,7 +129,7 @@ class ReservationController extends Controller
         $data = $request->validate($this->eventRules($venue), $this->validationMessages($locale));
         [$space, $start, $end, $catering] = $this->resolveEvent($venue, $data, $locale);
 
-        $quote = $this->reservations->quote($space, $start, $end, (int) $data['guests'], $catering);
+        $quote = $this->reservations->quote($space, $start, $end, (int) $data['guests'], $catering, locale: $locale);
 
         if (! $quote) {
             return $this->unavailable($venue, $space, $data, $locale);
@@ -121,7 +144,7 @@ class ReservationController extends Controller
             'discount_percent' => $quote['discount_percent'],
             'discount_total' => $quote['discount_total'],
             'grand_total' => $quote['grand_total'],
-            'currency' => $venue->currency,
+            'currency' => $quote['currency'],
         ]);
     }
 
@@ -179,7 +202,7 @@ class ReservationController extends Controller
             'reference' => $booking->reference,
             'status' => $booking->status,
             'total' => (float) $booking->total_price,
-            'currency' => $venue->currency,
+            'currency' => $booking->billedCurrency(),
             'handover' => $this->handover->forBooking($venue, $booking, $locale),
         ], 201);
     }
@@ -274,7 +297,7 @@ class ReservationController extends Controller
             ->get()
             ->filter(fn (Space $space) => $this->reservations->fitsCapacity($space, $guests, $layout))
             ->map(function (Space $space) use ($start, $end, $guests, $locale) {
-                $quote = $this->reservations->quote($space, $start, $end, $guests);
+                $quote = $this->reservations->quote($space, $start, $end, $guests, locale: $locale);
 
                 return $quote ? [
                     'slug' => $space->slug,
@@ -291,7 +314,7 @@ class ReservationController extends Controller
             'message' => $message,
             'errors' => ['space_slug' => [$message]],
             'alternatives' => $alternatives,
-            'currency' => $venue->currency,
+            'currency' => app(CurrencyConverter::class)->currencyFor($venue, $locale),
         ], 422);
     }
 

@@ -15,7 +15,7 @@
                         <span class="space-nav-name">{{ $item->translatedName($locale) }}</span>
                         <span class="space-nav-size">{{ number_format($item->maxGuests(), 0, ',', '.') }}&nbsp;{{ $foyer['guests'] }}</span>
                     </span>
-                    <span class="space-nav-price">{{ $labels['from'] }} {{ $venue->currency }}&nbsp;{{ number_format((float) $item->base_price, 0, ',', '.') }} {{ $labels['per_day'] }}</span>
+                    <span class="space-nav-price">{{ $labels['from'] }} {!! str_replace("\u{00A0}", '&nbsp;', e($price($item->base_price, "\u{00A0}"))) !!} {{ $labels['per_day'] }}</span>
                 </span>
                 <span class="space-nav-go" aria-hidden="true">→</span>
             </a>

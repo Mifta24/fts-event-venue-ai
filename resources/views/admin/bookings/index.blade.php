@@ -32,7 +32,7 @@
                         </td>
                         <td class="px-4 py-3">{{ $booking->space->name }}<p class="text-xs text-stone-400">{{ number_format($booking->guests, 0, ',', '.') }} guests{{ $booking->setup_style ? ' · '.ucfirst($booking->setup_style) : '' }}{{ $booking->catering ? ' · catering' : '' }}</p></td>
                         <td class="px-4 py-3 text-xs text-stone-500">{{ ucfirst(str_replace('_', ' ', $booking->event_type)) }}<p>{{ $booking->event_start->toFormattedDateString() }}{{ $booking->days() > 1 ? ' → '.$booking->event_end->toFormattedDateString() : '' }}</p></td>
-                        <td class="px-4 py-3">{{ $venue->currency }} {{ number_format((float) $booking->total_price, 0, ',', '.') }}</td>
+                        <td class="px-4 py-3">{{ app(\App\Services\CurrencyConverter::class)->format((float) $booking->total_price, $booking->billedCurrency()) }}@if ($booking->totalInVenueCurrency()) <span class="text-xs text-stone-400">≈ {{ app(\App\Services\CurrencyConverter::class)->format($booking->totalInVenueCurrency(), $venue->currency) }}</span>@endif</td>
                         <td class="px-4 py-3">@include('admin.bookings._status')</td>
                         <td class="px-4 py-3 text-right">
                             @include('admin.bookings._actions')
@@ -57,7 +57,7 @@
                 </div>
                 <p class="mt-2 text-sm text-stone-700">{{ $booking->space->name }} · {{ number_format($booking->guests, 0, ',', '.') }} guests · {{ ucfirst(str_replace('_', ' ', $booking->event_type)) }}</p>
                 <p class="mt-1 text-xs text-stone-500">{{ $booking->event_start->toFormattedDateString() }}{{ $booking->days() > 1 ? ' → '.$booking->event_end->toFormattedDateString().' · '.$booking->days().' days' : '' }}</p>
-                <p class="mt-1 text-sm font-medium text-stone-900">{{ $venue->currency }} {{ number_format((float) $booking->total_price, 0, ',', '.') }}</p>
+                <p class="mt-1 text-sm font-medium text-stone-900">{{ app(\App\Services\CurrencyConverter::class)->format((float) $booking->total_price, $booking->billedCurrency()) }}@if ($booking->totalInVenueCurrency()) <span class="text-xs text-stone-400">≈ {{ app(\App\Services\CurrencyConverter::class)->format($booking->totalInVenueCurrency(), $venue->currency) }}</span>@endif</p>
                 <p class="mt-2 text-xs text-stone-500">{{ $booking->contact_type ? ucfirst($booking->contact_type).': ' : '' }}{{ $booking->guest_phone ?? $booking->guest_email }}</p>
                 @if ($booking->notes)<p class="mt-1 text-xs italic text-stone-400">{{ $booking->notes }}</p>@endif
                 @if ($booking->canTransitionTo('confirmed') || $booking->canTransitionTo('cancelled'))

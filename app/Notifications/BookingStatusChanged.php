@@ -77,6 +77,34 @@ class BookingStatusChanged extends Notification implements ShouldQueue
                     'next' => '別の日程や会場をご希望の場合はお問い合わせください。',
                 ],
             ],
+            'th' => [
+                Booking::STATUS_CONFIRMED => [
+                    'subject' => 'งานของคุณได้รับการยืนยันแล้ว %s',
+                    'greeting' => 'สวัสดีค่ะ คุณ%s',
+                    'intro' => 'ข่าวดีค่ะ! %s ได้ยืนยันการจองงานของคุณแล้ว',
+                    'next' => 'ทีมงานอีเวนต์ของเราจะติดต่อคุณเกี่ยวกับเงินมัดจำ กำหนดการของงาน และรายละเอียดการเข้าติดตั้งงาน',
+                ],
+                Booking::STATUS_CANCELLED => [
+                    'subject' => 'คำขอจัดงานของคุณถูกยกเลิก %s',
+                    'greeting' => 'สวัสดีค่ะ คุณ%s',
+                    'intro' => 'ขออภัยเป็นอย่างยิ่งค่ะ %s ไม่สามารถดำเนินการตามคำขอจัดงานนี้ต่อได้',
+                    'next' => 'หากต้องการเลือกวันอื่นหรือพื้นที่อื่นสำหรับงานของคุณ โปรดติดต่อเราได้เลยค่ะ',
+                ],
+            ],
+            'zh' => [
+                Booking::STATUS_CONFIRMED => [
+                    'subject' => '您的活動已確認 %s',
+                    'greeting' => '%s 您好，',
+                    'intro' => '好消息：%s 已確認您的活動預約。',
+                    'next' => '我們的活動團隊將與您聯繫，說明訂金、活動流程及進場佈置等細節。',
+                ],
+                Booking::STATUS_CANCELLED => [
+                    'subject' => '您的活動申請已取消 %s',
+                    'greeting' => '%s 您好，',
+                    'intro' => '非常抱歉，%s 無法保留這項活動申請。',
+                    'next' => '若您希望更換日期或其他空間，歡迎與我們聯繫。',
+                ],
+            ],
             'id' => [
                 Booking::STATUS_CONFIRMED => [
                     'subject' => 'Acara %s dikonfirmasi',

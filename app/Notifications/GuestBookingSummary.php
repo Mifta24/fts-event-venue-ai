@@ -18,12 +18,14 @@ class GuestBookingSummary
 
         $labels = match ($locale) {
             'ja' => ['予約番号', '会場', '開催日', 'イベント', '人数', '合計'],
+            'th' => ['หมายเลขอ้างอิง', 'พื้นที่', 'วันที่จัดงาน', 'ประเภทงาน', 'จำนวนแขก', 'ยอดรวม'],
+            'zh' => ['預約編號', '空間', '活動日期', '活動類型', '賓客人數', '總額'],
             'id' => ['Referensi', 'Ruang', 'Tanggal acara', 'Jenis acara', 'Tamu', 'Total'],
             default => ['Reference', 'Space', 'Event date', 'Event type', 'Guests', 'Total'],
         };
 
-        $dateFormat = $locale === 'ja' ? 'Y年n月j日' : 'j F Y';
-        $format = fn ($date) => $date->locale($locale)->translatedFormat($dateFormat);
+        $dateFormat = in_array($locale, ['ja', 'zh'], true) ? 'Y年n月j日' : 'j F Y';
+        $format = fn ($date) => $date->locale($locale === 'zh' ? 'zh_TW' : $locale)->translatedFormat($dateFormat);
         $dates = $booking->days() === 1
             ? $format($booking->event_start)
             : $format($booking->event_start).' → '.$format($booking->event_end);
@@ -34,7 +36,7 @@ class GuestBookingSummary
             "{$labels[2]}: {$dates}",
             "{$labels[3]}: ".self::eventTypeName($booking->event_type, $locale),
             "{$labels[4]}: {$booking->guests}",
-            "{$labels[5]}: {$booking->venue->currency} ".number_format((float) $booking->total_price, 0, ',', '.'),
+            "{$labels[5]}: ".app(\App\Services\CurrencyConverter::class)->format((float) $booking->total_price, $booking->billedCurrency()),
         ];
     }
 
@@ -46,6 +48,8 @@ class GuestBookingSummary
         $names = [
             'en' => ['wedding' => 'Wedding', 'corporate' => 'Corporate event', 'conference' => 'Conference', 'gala' => 'Gala dinner', 'birthday' => 'Birthday party', 'exhibition' => 'Exhibition', 'social' => 'Social gathering'],
             'id' => ['wedding' => 'Pernikahan', 'corporate' => 'Acara perusahaan', 'conference' => 'Konferensi', 'gala' => 'Gala dinner', 'birthday' => 'Pesta ulang tahun', 'exhibition' => 'Pameran', 'social' => 'Acara sosial'],
+            'th' => ['wedding' => 'งานแต่งงาน', 'corporate' => 'งานองค์กร', 'conference' => 'การประชุมสัมมนา', 'gala' => 'งานกาลาดินเนอร์', 'birthday' => 'งานเลี้ยงวันเกิด', 'exhibition' => 'งานนิทรรศการ', 'social' => 'งานสังสรรค์'],
+            'zh' => ['wedding' => '婚禮', 'corporate' => '企業活動', 'conference' => '研討會', 'gala' => '晚宴', 'birthday' => '生日派對', 'exhibition' => '展覽', 'social' => '聚會'],
             'ja' => ['wedding' => '結婚式', 'corporate' => '企業イベント', 'conference' => 'カンファレンス', 'gala' => 'ガラディナー', 'birthday' => 'バースデーパーティー', 'exhibition' => '展示会', 'social' => '懇親会'],
         ];
 

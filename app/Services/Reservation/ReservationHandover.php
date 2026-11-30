@@ -52,10 +52,12 @@ class ReservationHandover
         $labels = match ($locale) {
             'en' => ['Hello, I would like to request an event at the venue.', 'Name', 'Event', 'Date', 'Guests', 'Setup', 'Space', 'Special request', 'Reference'],
             'ja' => ['こんにちは。会場でのイベント開催をリクエストしたいです。', 'お名前', 'イベント', '開催日', '人数', 'レイアウト', '会場', 'ご要望', '予約番号'],
+            'th' => ['สวัสดีค่ะ ดิฉันต้องการขอจัดงานที่สถานที่ของคุณ', 'ชื่อ', 'งาน', 'วันที่', 'จำนวนแขก', 'รูปแบบการจัดห้อง', 'พื้นที่', 'คำขอพิเศษ', 'หมายเลขอ้างอิง'],
+            'zh' => ['您好，我想向貴場地申請舉辦活動。', '姓名', '活動', '日期', '賓客人數', '佈置方式', '空間', '特殊需求', '預約編號'],
             default => ['Halo, saya ingin mengajukan permintaan acara di venue.', 'Nama', 'Acara', 'Tanggal', 'Jumlah tamu', 'Susunan', 'Ruang', 'Permintaan khusus', 'Referensi'],
         };
 
-        $format = fn ($date) => $date->locale($locale)->translatedFormat('j F Y');
+        $format = fn ($date) => $date->locale($locale === 'zh' ? 'zh_TW' : $locale)->translatedFormat($locale === 'zh' ? 'Y年n月j日' : 'j F Y');
         $dates = $booking->days() === 1
             ? $format($booking->event_start)
             : $format($booking->event_start).' → '.$format($booking->event_end);
@@ -87,6 +89,8 @@ class ReservationHandover
         return [
             'en' => ['reservation' => 'Event request', 'staff' => 'Question for the events team', 'staff_message' => 'Hello, I would like to speak with the events team.'],
             'ja' => ['reservation' => 'イベントのご依頼', 'staff' => 'イベントチームへのご相談', 'staff_message' => 'こんにちは。イベントチームとお話ししたいです。'],
+            'th' => ['reservation' => 'คำขอจัดงาน', 'staff' => 'คำถามถึงทีมงานอีเวนต์', 'staff_message' => 'สวัสดีค่ะ ดิฉันต้องการพูดคุยกับทีมงานอีเวนต์'],
+            'zh' => ['reservation' => '活動申請', 'staff' => '詢問活動團隊', 'staff_message' => '您好，我想與活動團隊聯繫。'],
             'id' => ['reservation' => 'Permintaan acara', 'staff' => 'Pertanyaan untuk tim event', 'staff_message' => 'Halo, saya ingin bicara dengan tim event.'],
         ][$locale][$key];
     }

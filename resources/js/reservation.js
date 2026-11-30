@@ -1,4 +1,5 @@
 import { createDatePicker } from './date-picker';
+import { formatMoney } from './money';
 
 /**
  * Guided event request wizard on the planning cue: five short steps — dates,
@@ -51,11 +52,15 @@ function initReservationWizard() {
     let busy = false;
 
     const text = (template, values) => Object.entries(values).reduce((out, [key, value]) => out.replace(`:${key}`, value), template);
-    const money = (value) => `${config.currency} ${new Intl.NumberFormat('id-ID', { maximumFractionDigits: 0 }).format(Number(value) || 0)}`;
+    // The page, the quote and the booking are all priced in the currency of the page language.
+    const money = (value) => formatMoney(value, config.currency);
+
+    // Gregorian years in every language, matching the dates in the confirmation e-mail.
+    const dateLocale = { id: 'id-ID', en: 'en-US', ja: 'ja-JP', th: 'th-TH-u-ca-gregory', zh: 'zh-TW' }[config.locale] || config.locale;
 
     function formatDate(iso) {
         const [year, month, day] = iso.split('-').map(Number);
-        return new Intl.DateTimeFormat(config.locale, { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(year, month - 1, day));
+        return new Intl.DateTimeFormat(dateLocale, { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(year, month - 1, day));
     }
 
     const datePicker = createDatePicker({
@@ -65,6 +70,7 @@ function initReservationWizard() {
         config,
         labels,
         formatDate,
+        dateLocale,
         onChange: () => {
             clearError();
             form.dispatchEvent(new Event('input', { bubbles: true }));
@@ -337,7 +343,7 @@ function initReservationWizard() {
         const space = `${chosen ? chosen.dataset.name : ''}${data.catering ? ` + ${labels.catering_short}` : ''}`;
         const rows = [
             summaryRow(labels.summary_dates, range, 1),
-            summaryRow(labels.summary_event, `${labels.event_names[data.event_type]} · ${data.guests.toLocaleString(config.locale)} ${labels.guests_unit} · ${labels.layout_names[data.setup_style]}`, 2),
+            summaryRow(labels.summary_event, `${labels.event_names[data.event_type]} · ${data.guests.toLocaleString(dateLocale)} ${labels.guests_unit} · ${labels.layout_names[data.setup_style]}`, 2),
             summaryRow(labels.summary_space, space, 3),
             summaryRow(labels.contact, `${data.guest_name} · ${labels[data.contact_type]}: ${data.contact_value}`, 4),
         ];

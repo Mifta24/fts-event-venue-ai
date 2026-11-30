@@ -9,7 +9,7 @@
         data-submit-url="{{ route('reservation.store', $venue->slug) }}"
         data-venue-slug="{{ $venue->slug }}"
         data-locale="{{ $locale }}"
-        data-currency="{{ $venue->currency }}"
+        data-currency="{{ $currency }}"
         data-today="{{ $today }}"
         data-max-days="{{ \App\Services\Reservation\ReservationService::MAX_DAYS }}"
         data-preselect-space="{{ $preselectedSpace ?? '' }}"
@@ -87,14 +87,14 @@
                                     data-layouts='@json($space->layouts ?? [])'
                                     data-max-guests="{{ $space->maxGuests() }}"
                                     data-catering="{{ $space->catering_available ? 1 : 0 }}"
-                                    data-catering-price="{{ (float) $space->catering_price }}"
+                                    data-catering-price="{{ app(\App\Services\CurrencyConverter::class)->convert((float) $space->catering_price, $venue, $currency) }}"
                                 >
                                     <input type="radio" name="space_slug" value="{{ $space->slug }}">
                                     <span class="wizard-space-body">
                                         <strong>{{ $space->translatedName($locale) }}</strong>
                                         <span>{{ $spaceTerms['type'][$space->space_type] ?? '' }}</span>
                                         <span>{{ str_replace(':count', number_format($space->maxGuests(), 0, ',', '.'), $wizard['fits']) }}</span>
-                                        <span class="wizard-space-price">{{ $labels['from'] }} {{ $venue->currency }} {{ number_format((float) $space->base_price, 0, ',', '.') }} {{ $labels['per_day'] }}</span>
+                                        <span class="wizard-space-price">{{ $labels['from'] }} {{ $price($space->base_price) }} {{ $labels['per_day'] }}</span>
                                         <span class="wizard-space-hint" data-space-hint></span>
                                     </span>
                                 </label>
