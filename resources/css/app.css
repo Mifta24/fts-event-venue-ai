@@ -564,7 +564,9 @@ a.info-fact:hover { border-color: var(--text); }
 /* Phones and small tablets: the rundown becomes a strip of cue buttons under the header */
 @media (max-width: 899px) {
     .stage { --header: 60px; --gap: 12px; --strip: 58px; --dock: 84px; }
-    .stage-header { grid-template-columns: minmax(0, 1fr) auto auto; gap: 10px; padding: 0 12px; }
+    /* The brand column never narrows below the mark, so the home link stays a full 36px tap target. */
+    .stage-header { grid-template-columns: minmax(36px, 1fr) auto auto; gap: 10px; padding: 0 12px; }
+    .stage-brand { min-width: 36px; }
     .stage-brand-city, .cue-display-label { display: none; }
     .stage-character, .stage-character[data-pose] { right: -6%; height: 56%; max-width: 78%; opacity: .92; }
     .stage:has(.foyer-content) .stage-character, .stage:has(.space-directory) .stage-character { display: none; }
