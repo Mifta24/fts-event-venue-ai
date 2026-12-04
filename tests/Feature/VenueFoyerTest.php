@@ -491,6 +491,7 @@ class VenueFoyerTest extends TestCase
         $this->get('/demo')
             ->assertOk()
             ->assertSee('photo-1549895058-36748fa6c6a7', false)
+            ->assertSee('character standing.webp?v=', false)
             ->assertSee('class="stage-character" data-pose="standing"', false);
         $this->get('/demo/spaces')
             ->assertOk()
